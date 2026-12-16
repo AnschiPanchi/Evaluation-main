@@ -1,11 +1,18 @@
 require('dotenv').config();
 
+const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL]
+	.filter(Boolean)
+	.map((host) => `https://${host}`);
+
 const env = {
 	port: Number(process.env.PORT) || 5050,
 	mongoUri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/vedaz-chat',
 	jwtSecret: process.env.JWT_SECRET || '',
 	jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-	clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim()),
+	clientOrigins: [
+		...(process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean),
+		...vercelOrigins,
+	],
 	isProd: process.env.NODE_ENV === 'production',
 };
 
